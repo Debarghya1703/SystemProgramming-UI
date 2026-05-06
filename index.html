@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assignment Evaluation Slot Booking</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: #080e1a;
+      color: #e2e8f0;
+      padding: 28px 24px;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header { text-align: center; margin-bottom: 36px; }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .header p { color: #475569; font-size: 14px; }
+
+    /* ── Topbar ── */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ── Buttons ── */
+    button {
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    button:hover  { transform: translateY(-2px); filter: brightness(1.12); }
+    button:active { transform: translateY(0); }
+
+    .primary  { background: linear-gradient(135deg, #3b82f6, #6366f1); color: white; box-shadow: 0 4px 16px rgba(99,102,241,0.35); }
+    .danger   { background: linear-gradient(135deg, #ef4444, #e11d48); color: white; box-shadow: 0 4px 16px rgba(239,68,68,0.25); }
+    .success  { background: linear-gradient(135deg, #10b981, #059669); color: white; box-shadow: 0 4px 16px rgba(16,185,129,0.25); }
+    .secondary { background: #1a2235; color: #94a3b8; border: 1px solid #1e293b; }
+    .secondary:hover { background: #1e2d42; color: #cbd5e1; }
+
+    /* ── Date Group Layout ── */
+    .date-group { margin-bottom: 36px; }
+
+    .date-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px;
+      background: linear-gradient(135deg, #0f1f3d 0%, #131f35 100%);
+      border-radius: 14px;
+      border-left: 4px solid #6366f1;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+
+    .dh-day {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .dh-sep {
+      width: 4px; height: 4px;
+      background: #4f46e5;
+      border-radius: 50%;
+    }
+
+    .dh-date {
+      font-size: 0.9rem;
+      color: #60a5fa;
+      font-weight: 500;
+    }
+
+    .dh-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: #475569;
+      font-weight: 500;
+    }
+
+    .dh-count span {
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    /* ── Slots Row (5 per date) ── */
+    .slots-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    /* ── Slot Card ── */
+    .slot-card {
+      background: linear-gradient(160deg, #111827 0%, #141e30 100%);
+      border-radius: 14px;
+      padding: 18px 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      border: 1px solid #1e293b;
+      border-top: 3px solid #22c55e;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slot-card.booked { border-top: 3px solid #ef4444; }
+
+    .slot-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+    }
+
+    .slot-card .slot-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .slot-card .slot-time {
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .slot-card .booked-name {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .slot-card .booked-name b { color: #cbd5e1; font-weight: 500; }
+
+    .slot-card .teacher-tag {
+      font-size: 11px;
+      color: #60a5fa;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+      width: fit-content;
+    }
+
+    .badge::before {
+      content: '';
+      display: inline-block;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+    }
+
+    .available   { background: rgba(34,197,94,0.12);  color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+    .available::before { background: #4ade80; box-shadow: 0 0 5px #4ade80; }
+    .bookedBadge { background: rgba(239,68,68,0.12);  color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+    .bookedBadge::before { background: #f87171; }
+
+    .book-btn {
+      margin-top: auto;
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+      width: 100%;
+    }
+
+    /* ── Meet Link ── */
+    .meet-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      color: white;
+      background: linear-gradient(135deg, #10b981, #059669);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 6px;
+      width: fit-content;
+      box-shadow: 0 3px 10px rgba(16,185,129,0.25);
+      transition: filter 0.2s;
+    }
+    .meet-link:hover { filter: brightness(1.1); }
+
+    /* ── Modal ── */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(7px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .modal-content {
+      background: #0f172a;
+      width: 95%;
+      max-width: 440px;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.7);
+      border: 1px solid #1e293b;
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-content h2 { margin-bottom: 22px; color: #f1f5f9; font-size: 1.25rem; font-weight: 700; }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 6px; }
+    .btn-row button { flex: 1; }
+
+    /* ── Inputs ── */
+    input[type="text"],
+    input[type="password"],
+    input[type="email"] {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      background: #080e1a;
+      color: #e2e8f0;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
+    input::placeholder { color: #2d3f57; }
+
+    /* ── Dashboard / Table ── */
+    .hidden { display: none; }
+
+    .dashboard { margin-top: 40px; }
+
+    .dashboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    #dashboardTitle { font-size: 1.15rem; font-weight: 700; color: #f1f5f9; }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid #1e293b;
+    }
+
+    table { width: 100%; border-collapse: collapse; background: #0f172a; min-width: 580px; }
+
+    th, td { border-bottom: 1px solid #1a2235; padding: 13px 14px; text-align: left; font-size: 13px; }
+    th { background: #080e1a; color: #60a5fa; font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.8px; }
+    td { color: #94a3b8; }
+    tr:hover td { background: #111f33; }
+    td input { margin-bottom: 0; padding: 8px 10px; font-size: 12px; }
+    td button { padding: 7px 12px; font-size: 12px; margin-top: 5px; }
+
+    /* ── Loading / Error ── */
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 220px;
+      color: #2d3f57;
+      font-size: 15px;
+      gap: 12px;
+    }
+
+    .spinner {
+      width: 26px; height: 26px;
+      border: 3px solid #1e293b;
+      border-top-color: #4f46e5;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg {
+      text-align: center; padding: 40px;
+      color: #f87171;
+      background: rgba(239,68,68,0.07);
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: 14px;
+    }
+    .error-msg h3 { margin-bottom: 8px; font-size: 1rem; }
+    .error-msg p  { font-size: 13px; color: #64748b; line-height: 1.7; }
+
+    /* ── Responsive ── */
+    @media (max-width: 1100px) { .slots-row { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 700px)  { .slots-row { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px)  { .slots-row { grid-template-columns: 1fr; } body { padding: 16px; } .header h1 { font-size: 1.4rem; } }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>&#128203; Assignment Evaluation Slot Booking</h1>
+    <p>Select and book your evaluation slot below</p>
+  </div>
+
+  <div class="topbar">
+    <button class="primary" onclick="openLogin()">&#128274; Teacher / Admin Login</button>
+    <button class="secondary" onclick="loadSlots()">&#8635; Refresh Slots</button>
+  </div>
+
+  <div id="slots">
+    <div class="loading"><div class="spinner"></div> Loading slots&hellip;</div>
+  </div>
+
+  <!-- BOOKING MODAL -->
+  <div class="modal" id="bookingModal">
+    <div class="modal-content">
+      <h2>&#128197; Book a Slot</h2>
+      <input type="text"  id="studentName"    placeholder="Your Full Name" />
+      <input type="text"  id="studentContact" placeholder="Contact Number" />
+      <input type="email" id="studentEmail"   placeholder="Email Address" />
+      <div class="btn-row">
+        <button class="success" onclick="confirmBooking()">Confirm Booking</button>
+        <button class="danger"  onclick="closeBooking()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content">
+      <h2>&#128274; Login</h2>
+      <input type="text"     id="username" placeholder="Username" />
+      <input type="password" id="password" placeholder="Password" />
+      <div class="btn-row">
+        <button class="primary"   onclick="login()">Login</button>
+        <button class="secondary" onclick="closeLogin()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="dashboard hidden">
+    <div class="dashboard-header">
+      <h2 id="dashboardTitle"></h2>
+      <button class="danger" onclick="logout()">Logout</button>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th><th>Time</th><th>Student</th>
+            <th>Email</th><th>Status</th><th>Meet Link</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="dashboardTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+
+const BACKEND_URL = "https://script.google.com/macros/s/AKfycbweNLyXey0e82SEuwioERmVhpwCTb1-KLxSjq_QjFfxrZSWO9yajNwQZzH5zC20FUTS6w/exec";
+
+let selectedSlot = null;
+let currentUser  = null;
+
+/* ── Button loading state helper ── */
+function btnLoading(btn, text) {
+  const orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = `<span style="opacity:.7">${text}</span>`;
+  return () => { btn.disabled = false; btn.innerHTML = orig; };
+}
+
+/* ── JSONP helper (bypasses CORS on Google Apps Script) ── */
+function jsonp(url) {
+  return new Promise((resolve, reject) => {
+    const cbName = '__cb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    const script = document.createElement('script');
+
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error('Request timed out after 15 s'));
+    }, 15000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = (data) => { cleanup(); resolve(data); };
+    script.onerror = () => { cleanup(); reject(new Error('Script load failed — check the Apps Script deployment')); };
+
+    const sep  = url.includes('?') ? '&' : '?';
+    script.src = url + sep + 'callback=' + cbName;
+    document.head.appendChild(script);
+  });
+}
+
+/* ── Parse date robustly ──
+   Google Sheets may return dates in different formats depending on
+   locale: "11-05-2026" (DD-MM), "5/11/2026" (MM/DD), long strings etc.
+   We cross-validate against the day name from the sheet (e.g. "Monday")
+   to automatically pick the correct interpretation. */
+function parseDate(dateStr, dayHint) {
+  if (!dateStr) return new Date('invalid');
+  const s = String(dateStr).trim();
+  const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  const m = s.match(/^(\d{1,2})[\-\/](\d{1,2})[\-\/](\d{4})$/);
+  if (m) {
+    const ddFirst = new Date(+m[3], +m[2] - 1, +m[1]); // assume DD-MM-YYYY
+    const mmFirst = new Date(+m[3], +m[1] - 1, +m[2]); // assume MM-DD-YYYY
+    if (dayHint) {
+      if (DAY_NAMES[ddFirst.getDay()] === dayHint) return ddFirst;
+      if (DAY_NAMES[mmFirst.getDay()] === dayHint) return mmFirst;
+    }
+    return ddFirst;
+  }
+
+  // Fallback: native parse (handles ISO strings, long date strings, etc.)
+  return new Date(s);
+}
+
+/* ── Load & Render Slots grouped by date ── */
+async function loadSlots() {
+  const container = document.getElementById('slots');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div> Loading slots&hellip;</div>';
+
+  try {
+    const data = await jsonp(`${BACKEND_URL}?action=getAll`);
+
+    container.innerHTML = '';
+
+    if (!data.success || !data.slots || data.slots.length === 0) {
+      container.innerHTML = '<div class="error-msg"><h3>No slots found</h3><p>No slots have been added yet.</p></div>';
+      return;
+    }
+
+    /* Group slots by date string, preserving order */
+    const groups = {};
+    data.slots.forEach(slot => {
+      if (!groups[slot.date]) groups[slot.date] = [];
+      groups[slot.date].push(slot);
+    });
+
+    Object.entries(groups).forEach(([dateStr, slots]) => {
+      const dayHint       = slots[0] && slots[0].day ? slots[0].day : null;
+      const dateObj       = parseDate(dateStr, dayHint);
+      const dayName       = dateObj.toLocaleDateString('en-GB', { weekday: 'long' });
+      const dateFormatted = dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      const availableCount = slots.filter(s => s.status !== 'Booked').length;
+
+      /* Date group wrapper */
+      const group = document.createElement('div');
+      group.className = 'date-group';
+
+      /* Date header */
+      group.innerHTML = `
+        <div class="date-header">
+          <span class="dh-day">${dayName}</span>
+          <span class="dh-sep"></span>
+          <span class="dh-date">${dateFormatted}</span>
+          <span class="dh-count"><span>${availableCount}</span> / ${slots.length} available</span>
+        </div>
+      `;
+
+      /* Slots row */
+      const row = document.createElement('div');
+      row.className = 'slots-row';
+
+      slots.forEach(slot => {
+        const card = document.createElement('div');
+        card.className = `slot-card${slot.status === 'Booked' ? ' booked' : ''}`;
+
+        const isBooked = slot.status === 'Booked';
+
+        card.innerHTML = `
+          <span class="badge ${isBooked ? 'bookedBadge' : 'available'}">${slot.status}</span>
+          <div class="slot-num">${slot.slotNo}</div>
+          <div class="slot-time">${slot.time}</div>
+          ${isBooked ? `
+            <div class="booked-name"><b>Booked by:</b> ${slot.name}</div>
+            <div class="teacher-tag">&#128100; ${slot.teacherName || 'Faculty'}</div>
+            ${slot.gmeet ? `<a class="meet-link" target="_blank" href="${slot.gmeet}">&#127909; Join Meet</a>` : ''}
+          ` : `
+            <button class="primary book-btn" onclick="openBooking(${slot.rowIndex})">Book Slot</button>
+          `}
+        `;
+
+        row.appendChild(card);
+      });
+
+      group.appendChild(row);
+      container.appendChild(group);
+    });
+
+  } catch (err) {
+    console.error(err);
+    container.innerHTML = `
+      <div class="error-msg">
+        <h3>&#9888; Could not load slots</h3>
+        <p>Make sure the Apps Script is updated with JSONP support and redeployed as a new version.<br><br>
+        <span style="color:#ef4444;font-size:12px;">${err.message}</span></p>
+      </div>`;
+  }
+}
+
+/* ── Booking ── */
+function openBooking(rowIndex) {
+  selectedSlot = rowIndex;
+  document.getElementById('bookingModal').style.display = 'flex';
+}
+
+function closeBooking() {
+  document.getElementById('bookingModal').style.display = 'none';
+}
+
+async function confirmBooking() {
+  const name    = document.getElementById('studentName').value.trim();
+  const contact = document.getElementById('studentContact').value.trim();
+  const email   = document.getElementById('studentEmail').value.trim();
+
+  if (!name || !contact || !email) { alert('Please fill all fields'); return; }
+
+  const btn = document.querySelector('#bookingModal .success');
+  const reset = btnLoading(btn, 'Booking…');
+  try {
+    const url  = `${BACKEND_URL}?action=book&rowIndex=${selectedSlot}&name=${encodeURIComponent(name)}&contact=${encodeURIComponent(contact)}&email=${encodeURIComponent(email)}`;
+    const data = await jsonp(url);
+
+    if (data.success) {
+      closeBooking();
+      document.getElementById('studentName').value = '';
+      document.getElementById('studentContact').value = '';
+      document.getElementById('studentEmail').value = '';
+      alert('Slot booked! Check your email for confirmation and the Meet link.');
+      loadSlots();
+    } else {
+      alert(data.error || 'Booking failed');
+    }
+  } catch (err) {
+    alert('Error: ' + err.message);
+  } finally {
+    reset();
+  }
+}
+
+/* ── Login / Logout ── */
+function openLogin()  { document.getElementById('loginModal').style.display = 'flex'; }
+function closeLogin() { document.getElementById('loginModal').style.display = 'none'; }
+
+function logout() {
+  currentUser = null;
+  document.getElementById('dashboard').classList.add('hidden');
+}
+
+async function login() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+
+  try {
+    const data = await jsonp(`${BACKEND_URL}?action=login&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`);
+
+    if (data.success) {
+      currentUser = data;
+      currentUser._pw = password; // stored for authenticated requests
+      document.getElementById('dashboard').classList.remove('hidden');
+      document.getElementById('dashboardTitle').innerText =
+        `${data.role.toUpperCase()} Dashboard — ${data.displayName}`;
+      closeLogin();
+      loadDashboard();
+    } else {
+      alert('Invalid credentials');
+    }
+  } catch (err) {
+    alert('Login error: ' + err.message);
+  }
+}
+
+/* ── Dashboard ── */
+async function loadDashboard() {
+  try {
+    const data  = await jsonp(`${BACKEND_URL}?action=getAll`);
+    const tbody = document.getElementById('dashboardTable');
+    tbody.innerHTML = '';
+
+    const booked = data.slots.filter(s => s.status === 'Booked');
+
+    if (booked.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#475569;padding:24px;">No bookings yet</td></tr>';
+      return;
+    }
+
+    booked.forEach(slot => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${slot.date}</td>
+        <td>${slot.time}</td>
+        <td>${slot.name}</td>
+        <td>${slot.email}</td>
+        <td><span class="badge bookedBadge" style="margin:0;">Booked</span></td>
+        <td>
+          <input type="text" id="meet-${slot.rowIndex}" value="${slot.gmeet || ''}" placeholder="Paste meet link" />
+          <button id="savebtn-${slot.rowIndex}" class="success" onclick="saveMeet(${slot.rowIndex})">Save</button>
+        </td>
+        <td>
+          <button id="cancelbtn-${slot.rowIndex}" class="danger" onclick="cancelBooking(${slot.rowIndex})">Cancel</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    alert('Dashboard error: ' + err.message);
+  }
+}
+
+async function saveMeet(rowIndex) {
+  const gmeet = document.getElementById(`meet-${rowIndex}`).value;
+  const btn   = document.querySelector(`#meet-${rowIndex} + button`) ||
+                document.getElementById(`savebtn-${rowIndex}`);
+  const reset = btn ? btnLoading(btn, 'Saving…') : () => {};
+  try {
+    const creds = currentUser ? `&username=${encodeURIComponent(currentUser.username)}&password=${encodeURIComponent(currentUser._pw)}` : '';
+    const data  = await jsonp(`${BACKEND_URL}?action=setGmeet&rowIndex=${rowIndex}&gmeet=${encodeURIComponent(gmeet)}${creds}`);
+    if (data.success) { alert('Meet link saved!'); loadSlots(); }
+    else alert(data.error || 'Save failed');
+  } catch (err) {
+    alert('Error: ' + err.message);
+  } finally {
+    reset();
+  }
+}
+
+async function cancelBooking(rowIndex) {
+  if (!confirm('Cancel this booking?')) return;
+  const btn   = document.getElementById(`cancelbtn-${rowIndex}`);
+  const reset = btn ? btnLoading(btn, 'Cancelling…') : () => {};
+  try {
+    const creds = `&username=${encodeURIComponent(currentUser.username)}&password=${encodeURIComponent(currentUser._pw)}`;
+    const data  = await jsonp(`${BACKEND_URL}?action=cancel&rowIndex=${rowIndex}${creds}`);
+    if (data.success) {
+      await Promise.all([loadDashboard(), loadSlots()]); // run in parallel
+    } else {
+      alert(data.error || 'Cancel failed');
+      reset();
+    }
+  } catch (err) {
+    alert('Error: ' + err.message);
+    reset();
+  }
+}
+
+loadSlots();
+</script>
+</body>
+</html>
